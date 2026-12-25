@@ -1,0 +1,18 @@
+{
+  "3source": "shared_cluster",
+  "BBC": "objective_dual",
+  "BDGP": "shared_cluster",
+  "COIL20": "independent_view",
+  "Caltech101": "shared_cluster",
+  "Caltech101-20": "shared_cluster",
+  "Image segmentation": "objective_dual",
+  "LandUse-21": "objective_dual",
+  "MNIST-4": "shared_cluster",
+  "MSRCv1": "objective_dual",
+  "NGs": "shared_cluster",
+  "ORL": "objective_dual",
+  "UCI": "shared_cluster",
+  "WebKB1051": "shared_cluster",
+  "YALE32": "objective_dual",
+  "scene": "shared_cluster"
+}

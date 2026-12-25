@@ -1,0 +1,6 @@
+# Tested with CPython 3.13 on Windows x86-64. Use a CPU build of PyTorch.
+numpy==2.5.0
+scipy==1.18.0
+scikit-learn==1.9.0
+threadpoolctl==3.6.0
+torch==2.12.1
