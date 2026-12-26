@@ -1,5 +1,17 @@
 # IMVFC-SPL
 
+## Reproduce the figures
+
+[绘图代码、数据和中文说明](figures/README.md) · [Plotting inputs and Python scripts](figures/)
+
+Use a separate Python environment for the plotting dependencies. From the repository root, run
+
+~~~bash
+python -m pip install -r figures/requirements.txt
+python figures/reproduce.py --out plots
+~~~
+
+
 **Self-paced recovery and reciprocal membership transfer for incomplete multi-view clustering**
 
 [中文说明](README.zh-CN.md) · [Example data and attribution](DATA.md) · [Printed values](reference/paper.csv)

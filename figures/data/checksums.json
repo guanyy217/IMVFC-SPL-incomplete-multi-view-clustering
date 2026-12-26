@@ -1,0 +1,8 @@
+{
+  "grid_folds.csv": "67b6849126fc091c4be343e7ef03d5beedca800fdfc7cbbf19640006a9cc4e80",
+  "grid_plan.json": "87ab25b56083f407ef18e2f1f73030c31965dcf7a3b287fdfd569682cdcf9d3a",
+  "masks.csv": "b366c32d078b04891281345ea4ba1d3f46198c5ce7fdd49abc786b065592a24c",
+  "rank_coverage.csv": "9f50f90c05a8cc57a06b4ac6da712634f47b2eb12ed426244ab2874dfc5fc829",
+  "rank_folds.csv": "6431df8fe66d8b03043daf3fe50beeaac275d83cd7d2a3fcac89ec18b52355bc",
+  "timings.csv": "945355e93ca11766a207686c2fdb473619525c62cbcdcf55ab2194adb3965809"
+}
