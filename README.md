@@ -1,5 +1,9 @@
 # IMVFC-SPL
 
+**[学生交接说明 · 全文重写、逐图重画和实验复核](HANDOFF.md)**
+
+> **版本提醒**　下方的 UCI 结果和四幅图保留供原稿复核。Neurocomputing 订正版的起点与对照实验正在核查，请先读交接说明，勿将旧数值直接用于期刊定稿。
+
 ## Reproduce the figures
 
 [绘图代码、数据和中文说明](figures/README.md) · [Plotting inputs and Python scripts](figures/)
