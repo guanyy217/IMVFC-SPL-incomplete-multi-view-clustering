@@ -4,7 +4,7 @@
 
 在 GitHub 点开 Code，选择 Download ZIP，完整解压。也可以克隆仓库。记下提交编号。复现原示例时保留原始输出，修改后另建目录。
 
-**先分清要复现哪一套结果。** 公开示例固定共享起点。会议稿表 1 采用末轮训练目标选起点，UCI 四档结果都与示例不同。查看订正前的起点逻辑，请读[旧代码](https://github.com/guanyy217/IMVFC-SPL/tree/0cf16e67a5d7d7b8f9c6f49caf76c8b2809c467c)。仓库现已修正逐视图起点，`independent_view` 和 `objective_dual` 的独立分支都会先处理空位，再统一原型行的顺序。用订正版做双起点实验必须显式指定 `strategy="objective_dual"`。期刊定稿只用经过核验的对应版本结果。
+**先分清要复现哪一套结果。** 公开示例固定共享起点。会议稿表 1 采用末轮训练目标选起点，UCI 四档结果都与示例不同。查看订正前的起点逻辑，请读[旧代码](https://github.com/guanyy217/IMVFC-SPL-incomplete-multi-view-clustering/tree/0cf16e67a5d7d7b8f9c6f49caf76c8b2809c467c)。仓库现已修正逐视图起点，`independent_view` 和 `objective_dual` 的独立分支都会先处理空位，再统一原型行的顺序。用订正版做双起点实验必须显式指定 `strategy="objective_dual"`。期刊定稿只用经过核验的对应版本结果。
 
 | 什么时候做 | 具体任务 |
 | --- | --- |
@@ -59,6 +59,12 @@ python figures/reproduce.py --out plots_original --journal-symbol
 | 图 4 旧版计时 | 用 [timings.csv](figures/data/timings.csv) 筛选 MNIST-4 上四档都有实测值的四种指定方法，空缺不填零。在 `plot_timing` 中使用对数纵轴。 | `runtime_mnist4.pdf` 对应 `bars.csv` 的 16 根柱。本方法 10% 档约 6.21 秒，只测一次且仅跑共享起点。不能据此估算双起点耗时或波动。 |
 
 修改后执行 `python figures/reproduce.py --out plots_redrawn --journal-symbol`。检查 `summary.json`、中间表和生成的 PDF。图 2 的双行预览和图 1 的换符号版本是同一幅图的不同排版。保留旧版核查记录，**不要把这些旧结果当作期刊定稿图**。
+
+**图 2 的排名会不会受重复计数影响？** 在仓库根目录运行 `python rank_by_dataset.py`。程序只读取已公开的逐次成绩，使用 Python 标准库。先对照图 2 的四项平均名次，再比较两种算法在同一数据集上的准确率。
+
+- `Rank52` 按数据集和缺失率分别排名，再平均 52 个名次。`Rank13` 在每个库内先平均四档得分，再给七种方法排名，最后平均 13 个名次。两种口径下各库权重相同，打分和排名的顺序不同。
+- 以 ACC 为例，先按库合并，IMVFC-SPL 和 ANIMC 的平均名次分别为 2.23 和 3.00。平均准确率分别为 67.45% 和 63.49%。逐库看，前者 8 胜、5 负。以 3source 和 UCI 为例，核对两者差值为何一正一负。
+- 复核只对应旧会议稿。四档缺失率用到同一批对象，图中的标尺只能帮助阅读，不能据此写成显著领先。期刊修正成绩另算。
 
 ## 四、怎样核对旧示例与新版结果
 

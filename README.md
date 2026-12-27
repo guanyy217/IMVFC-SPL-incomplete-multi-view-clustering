@@ -22,6 +22,8 @@ python figures/reproduce.py --out plots
 
 The offline example reproduces the **UCI entries in Tables 1–4 of an earlier Neurocomputing draft**. It contains the clustering algorithm, the evaluator and 20 ready-to-run incomplete multi-view datasets derived from one UCI benchmark. No model downloads, external datasets or GPU are needed.
 
+Run [`python rank_by_dataset.py`](rank_by_dataset.py) to compare the Figure 2 ranks with ranks computed after averaging the four missing rates within each dataset. This standard-library check uses the earlier conference scores. It performs no significance test.
+
 ## Reproduce the archived UCI example
 
 Use a fresh Python 3.13 environment. The tested setup uses 64-bit Windows, CPython 3.13.9 and PyTorch 2.12.1 on CPU. Install the CPU wheel before the remaining packages.
@@ -73,7 +75,7 @@ The implementation also includes independent per-view initialization and objecti
 ## Which initialization does each result use?
 
 - **Archived UCI example.** The [runner](reproduce.py) passes `strategy="shared_cluster"` explicitly. This remains the public API default. The four ACC values above differ from the conference table, which selected between feasible starts using the final training objective.
-- **Conference version.** For the earlier behavior, use [the archived source](https://github.com/guanyy217/IMVFC-SPL/tree/0cf16e67a5d7d7b8f9c6f49caf76c8b2809c467c) and select `strategy="objective_dual"`. In that version, changing the IDs of the same initial prototypes could change the partition. The public UCI runner checks the fixed shared start only.
+- **Conference version.** For the earlier behavior, use [the archived source](https://github.com/guanyy217/IMVFC-SPL-incomplete-multi-view-clustering/tree/0cf16e67a5d7d7b8f9c6f49caf76c8b2809c467c) and select `strategy="objective_dual"`. In that version, changing the IDs of the same initial prototypes could change the partition. The public UCI runner checks the fixed shared start only.
 - **Corrected per-view start.** The current `independent_view` path fills empty slots by their order among empty slots, then [sorts the centers](imvfc/canonical.py) lexicographically before alignment. The `objective_dual` path uses this correction when trying the independent start. If fewer than `n_clusters` complete objects are available, the fallback also uses the corrected independent start.
 
 The [regression tests](test_initialization.py) permute initial IDs in four synthetic examples and reverse IDs in a complete fit. They keep the observed rows and feature order fixed. This check establishes no accuracy gain. Use revised results only once the corresponding runs have been verified.

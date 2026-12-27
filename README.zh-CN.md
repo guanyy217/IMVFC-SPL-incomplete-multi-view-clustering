@@ -6,6 +6,8 @@
 
 原示例复现早期 Neurocomputing 稿件表 1 至表 4 中 **UCI 数据集的 IMVFC-SPL 一列**。四档缺失率各含五组固定掩码，共 20 份可直接读取的数据。所有拟合均在 CPU 上执行。
 
+复核旧会议稿图 2 时，在根目录运行 [`python rank_by_dataset.py`](rank_by_dataset.py)。可直接比较逐档排名与先按库平均再排名的结果。脚本只读取 `figures/data/rank_folds.csv`，无需安装额外依赖。
+
 ## 从头运行
 
 建议使用独立的 Python 3.13 环境。已测试的配置为 Windows 64 位、Python 3.13.9 和 PyTorch 2.12.1 CPU 版。
@@ -45,7 +47,7 @@ python reproduce.py
 ## 怎样区分起点版本
 
 - **原示例**　[复现脚本](reproduce.py)显式指定 `shared_cluster`。这也是当前公开接口的默认值。示例四档 ACC 与会议稿表 1 中 UCI 对应的四个结果均不同。
-- **旧会议稿**　按末轮训练目标在可行起点中选择。要查看当时的逐视图算法，请使用[修正前的代码](https://github.com/guanyy217/IMVFC-SPL/tree/0cf16e67a5d7d7b8f9c6f49caf76c8b2809c467c)并显式指定 `objective_dual`。旧实现只改变初始簇编号就可能改变最终分组。
+- **旧会议稿**　按末轮训练目标在可行起点中选择。要查看当时的逐视图算法，请使用[修正前的代码](https://github.com/guanyy217/IMVFC-SPL-incomplete-multi-view-clustering/tree/0cf16e67a5d7d7b8f9c6f49caf76c8b2809c467c)并显式指定 `objective_dual`。旧实现只改变初始簇编号就可能改变最终分组。
 - **订正起点**　当前 `independent_view` 按空簇在全部空位中的顺序补位，再按特征列顺序对[原型行排序](imvfc/canonical.py)。`objective_dual` 的独立分支也采用这一改动。完整对象少于簇数时，共享起点会回退到订正后的独立起点。
 
 [回归测试](test_initialization.py)会检查四组小样例的 96 种编号排列，并用合成数据检查反转编号前后的完整输出。核验时保持观测行、特征列和视图顺序不变。排序解决的是同一组原型重新编号的问题，准确率是否提高仍要看核准后的对照实验。
