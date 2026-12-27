@@ -2,7 +2,9 @@
 
 **请按 Neurocomputing 期刊稿准备。期刊订正结果仍在复核，旧分数不能用来写定稿结论。** 当前共享 Overleaf 里的会议稿已加段落提示，可用于通读和核对旧版四幅图。仓库里的 [UCI 示例](README.zh-CN.md) 对应早期期刊表格，使用固定共享起点。它与下文的订正方法有区别。
 
-在 GitHub 点开 Code，选择 Download ZIP，完整解压。也可以克隆仓库。记下提交编号。以下旧版操作对应提交 `51717e397c` 的代码和输入，先保留原版，再另存修改版。
+在 GitHub 点开 Code，选择 Download ZIP，完整解压。也可以克隆仓库。记下提交编号。复现原示例时保留原始输出，修改后另建目录。
+
+**先分清要复现哪一套结果。** 公开示例固定共享起点。会议稿表 1 采用末轮训练目标选起点，UCI 四档结果都与示例不同。查看订正前的起点逻辑，请读[旧代码](https://github.com/guanyy217/IMVFC-SPL/tree/0cf16e67a5d7d7b8f9c6f49caf76c8b2809c467c)。仓库现已修正逐视图起点，`independent_view` 和 `objective_dual` 的独立分支都会先处理空位，再统一原型行的顺序。用订正版做双起点实验必须显式指定 `strategy="objective_dual"`。期刊定稿只用经过核验的对应版本结果。
 
 | 什么时候做 | 具体任务 |
 | --- | --- |
@@ -65,9 +67,12 @@ python figures/reproduce.py --out plots_original --journal-symbol
 ```bash
 python -m pip install torch==2.12.1 --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements.txt
+python -m unittest -v test_reproduction test_initialization
 python reproduce.py --check-data
 python reproduce.py --out uci_original
 ```
+
+读[起点测试](test_initialization.py)，说明为什么只修改簇编号也可能影响旧版的对齐，再检查新实现能否消除这个影响。比较分组时先对齐簇名。通过这一项不能说明准确率提高。
 
 查 `folds.csv` 与 `summary.csv`。10%、30%、50%、70% 各五个掩码，共 20 次拟合。每次四项指标，汇总前保留原始精度，按五次算均值和样本标准差。旧版 UCI 在 30% 档的 ACC 为 77.79% ± 2.29 个百分点。它只能用来核对旧的固定共享起点示例。
 

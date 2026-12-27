@@ -8,6 +8,7 @@ from time import perf_counter
 import numpy as np
 import torch
 
+from .canonical import order_independent_centers
 from .initialization import (
     _centers_from_memberships,
     _cross_view_graph_initialization,
@@ -112,9 +113,13 @@ def initial_centers(x, count, seed, cfg):
     z = torch.zeros((count, x.shape[1]), dtype=x.dtype, device=x.device)
     z.index_add_(0, ids, x)
     n = torch.bincount(ids, minlength=count).to(x.dtype)
-    # Empty components get an observed row, never an imputed donor.
-    fallback = x[torch.arange(count, device=x.device) % len(x)]
-    return torch.where(n[:, None] > 0, z / n[:, None].clamp_min(1), fallback)
+    # Use the rank among empty components. Arbitrary cluster IDs cannot
+    # determine the set of observed rows used to fill the empty slots.
+    rank = n.eq(0).long().cumsum(0).sub(1).clamp_min(0)
+    fallback = x[rank % len(x)]
+    centers = torch.where(n[:, None] > 0, z / n[:, None].clamp_min(1), fallback)
+    # Canonicalize before forming the identity and the greedy QAP starts.
+    return order_independent_centers(centers)
 
 
 def greedy_permutation(cost):

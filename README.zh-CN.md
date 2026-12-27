@@ -2,9 +2,9 @@
 
 **[学生交接说明 · 全文重写、逐图重画和实验复核](HANDOFF.md)**
 
-> **版本提醒**　下方的 UCI 结果和四幅图保留供原稿复核。Neurocomputing 订正版的起点与对照实验正在核查，请先读交接说明，勿将旧数值直接用于期刊定稿。
+> **版本提醒**　UCI 分数来自早期期刊稿的固定共享起点。四幅图对应共享会议稿。两版选择起点的规则不同。期刊订正版的成绩还在核验，请分开保存。
 
-本仓库复现 Neurocomputing 稿件表 1 至表 4 中 **UCI 数据集的 IMVFC-SPL 一列**。四档缺失率各含五组固定掩码，共 20 份可直接读取的数据。所有拟合均在 CPU 上执行。
+原示例复现早期 Neurocomputing 稿件表 1 至表 4 中 **UCI 数据集的 IMVFC-SPL 一列**。四档缺失率各含五组固定掩码，共 20 份可直接读取的数据。所有拟合均在 CPU 上执行。
 
 ## 从头运行
 
@@ -18,7 +18,7 @@ python reproduce.py
 
 - 仅校验输入可运行 `python reproduce.py --check-data`。
 - 只复现 50% 缺失率可运行 `python reproduce.py --rate 0.5`，仍会完整执行五折。
-- 运行快速测试可用 `python -m unittest -v test_reproduction`。
+- 运行快速测试可用 `python -m unittest -v test_reproduction test_initialization`。
 - 每次运行生成新的 `runs/时间戳/` 目录。可使用 `--out 新目录` 指定其他路径。
 
 ## 核对结果
@@ -42,4 +42,10 @@ python reproduce.py
 
 仓库提供三种初始化路径及论文 16 个数据集的[初始化规则](data/initialization.json)。这些规则参考过开发阶段表现。此处只对 UCI 的本方法结果提供原始输入和完整复现验证，未打包其他数据集或对比算法。
 
-另外逐项核对了 ICME 2027 稿件中 UCI 的四档 ACC。
+## 怎样区分起点版本
+
+- **原示例**　[复现脚本](reproduce.py)显式指定 `shared_cluster`。这也是当前公开接口的默认值。示例四档 ACC 与会议稿表 1 中 UCI 对应的四个结果均不同。
+- **旧会议稿**　按末轮训练目标在可行起点中选择。要查看当时的逐视图算法，请使用[修正前的代码](https://github.com/guanyy217/IMVFC-SPL/tree/0cf16e67a5d7d7b8f9c6f49caf76c8b2809c467c)并显式指定 `objective_dual`。旧实现只改变初始簇编号就可能改变最终分组。
+- **订正起点**　当前 `independent_view` 按空簇在全部空位中的顺序补位，再按特征列顺序对[原型行排序](imvfc/canonical.py)。`objective_dual` 的独立分支也采用这一改动。完整对象少于簇数时，共享起点会回退到订正后的独立起点。
+
+[回归测试](test_initialization.py)会检查四组小样例的 96 种编号排列，并用合成数据检查反转编号前后的完整输出。核验时保持观测行、特征列和视图顺序不变。排序解决的是同一组原型重新编号的问题，准确率是否提高仍要看核准后的对照实验。

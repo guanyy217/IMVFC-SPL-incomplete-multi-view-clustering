@@ -2,7 +2,7 @@
 
 **[学生交接说明 · 全文重写、逐图重画和实验复核](HANDOFF.md)**
 
-> **版本提醒**　下方的 UCI 结果和四幅图保留供原稿复核。Neurocomputing 订正版的起点与对照实验正在核查，请先读交接说明，勿将旧数值直接用于期刊定稿。
+> **Version note.** The UCI scores below use a fixed shared start from an earlier journal draft. The four figures reproduce the shared conference draft. The two drafts use different initialization rules. We are still checking the experimental results for the revised journal draft.
 
 ## Reproduce the figures
 
@@ -20,9 +20,9 @@ python figures/reproduce.py --out plots
 
 [中文说明](README.zh-CN.md) · [Example data and attribution](DATA.md) · [Printed values](reference/paper.csv)
 
-This repository reproduces the **IMVFC-SPL column of the UCI row in Tables 1–4** of the Neurocomputing manuscript. It contains the clustering algorithm, the evaluator and 20 ready-to-run incomplete multi-view datasets derived from one UCI benchmark. No model downloads, external datasets or GPU are needed.
+The offline example reproduces the **UCI entries in Tables 1–4 of an earlier Neurocomputing draft**. It contains the clustering algorithm, the evaluator and 20 ready-to-run incomplete multi-view datasets derived from one UCI benchmark. No model downloads, external datasets or GPU are needed.
 
-## Reproduce the paper
+## Reproduce the archived UCI example
 
 Use a fresh Python 3.13 environment. The tested setup uses 64-bit Windows, CPython 3.13.9 and PyTorch 2.12.1 on CPU. Install the CPU wheel before the remaining packages.
 
@@ -32,7 +32,7 @@ python -m pip install -r requirements.txt
 python reproduce.py
 ```
 
-To check the data only, run `python reproduce.py --check-data`. To reproduce all five masks at a single rate, run `python reproduce.py --rate 0.5`. The short offline tests run with `python -m unittest -v test_reproduction`.
+To check the data only, run `python reproduce.py --check-data`. To reproduce all five masks at a single rate, run `python reproduce.py --rate 0.5`. The short offline tests run with `python -m unittest -v test_reproduction test_initialization`.
 
 The runner creates a timestamped directory under `runs/`. Supply `--out PATH` to choose a new directory. Each fit produces memberships, predicted cluster indices, settings and a 30-step objective trace. The evaluator then reads the separate class labels and compares each score with [the fold-level record](reference/folds.csv) to an absolute tolerance of 1e-10 on the unit scale. It writes `folds.csv` and, after all five masks are present exactly once, `summary.csv`. Any discrepancy raises an error and returns a nonzero exit code.
 
@@ -70,4 +70,10 @@ print(result.membership.shape, result.labels.shape)
 
 The implementation also includes independent per-view initialization and objective-based selection between feasible starts. The [dataset-specific choices](data/initialization.json) were informed by development evaluations and held fixed across rates and masks. The bundled end-to-end reproduction covers UCI only. Other datasets and third-party baseline implementations are outside this release.
 
-The four UCI ACC entries were also checked against the ICME 2027 manuscript.
+## Which initialization does each result use?
+
+- **Archived UCI example.** The [runner](reproduce.py) passes `strategy="shared_cluster"` explicitly. This remains the public API default. The four ACC values above differ from the conference table, which selected between feasible starts using the final training objective.
+- **Conference version.** For the earlier behavior, use [the archived source](https://github.com/guanyy217/IMVFC-SPL/tree/0cf16e67a5d7d7b8f9c6f49caf76c8b2809c467c) and select `strategy="objective_dual"`. In that version, changing the IDs of the same initial prototypes could change the partition. The public UCI runner checks the fixed shared start only.
+- **Corrected per-view start.** The current `independent_view` path fills empty slots by their order among empty slots, then [sorts the centers](imvfc/canonical.py) lexicographically before alignment. The `objective_dual` path uses this correction when trying the independent start. If fewer than `n_clusters` complete objects are available, the fallback also uses the corrected independent start.
+
+The [regression tests](test_initialization.py) permute initial IDs in four synthetic examples and reverse IDs in a complete fit. They keep the observed rows and feature order fixed. This check establishes no accuracy gain. Use revised results only once the corresponding runs have been verified.
